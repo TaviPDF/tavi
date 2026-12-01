@@ -40,7 +40,7 @@ const tabs = [];
 let tabSeq = 1;
 
 // Wie viel Text auf einmal an die KI geht (Zeichen)
-const CONTEXT_LIMIT = { gemini: 200000, groq: 9000 };
+const CONTEXT_LIMIT = { gemini: 200000, groq: 9000, oneprovider: 150000 };
 const LEVELS = {
   einfach: 'Erkläre so einfach, dass es jemand ohne Vorwissen sofort versteht: kurze Sätze, kein Fachjargon, ein Alltagsbeispiel, wo es hilft.',
   normal: 'Erkläre klar und verständlich für Erwachsene ohne Spezialwissen. Fachbegriffe kurz erläutern.',
@@ -878,7 +878,7 @@ function modelStateText() {
 }
 function fillSettings() {
   const s = state.settings;
-  $(draftProvider === 'groq' ? 'provGroq' : 'provGemini').checked = true;
+  $({ groq: 'provGroq', oneprovider: 'provOneProvider' }[draftProvider] || 'provGemini').checked = true;
   $('apiKey').value = '';
   $('apiKey').placeholder = s.hasKey[draftProvider] ? '•••••••• gespeichert (zum Ändern neu einfügen)' : 'Schlüssel hier einfügen';
   $('keyState').textContent = s.hasKey[draftProvider] ? 'Ein Schlüssel ist sicher auf diesem Gerät gespeichert.' : 'Noch kein Schlüssel gespeichert.';

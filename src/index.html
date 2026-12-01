@@ -261,6 +261,8 @@
           <span><strong>Google Gemini</strong><small>Großes Gedächtnis, liest auch lange Dokumente am Stück. Schlüssel: <a href="#" data-link="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a></small></span></label>
         <label class="radio"><input type="radio" name="provider" value="groq" id="provGroq">
           <span><strong>Groq</strong><small>Sehr schnell, lange Dokumente werden in Teilen gelesen. Schlüssel: <a href="#" data-link="https://console.groq.com/keys">console.groq.com/keys</a></small></span></label>
+        <label class="radio"><input type="radio" name="provider" value="oneprovider" id="provOneProvider">
+          <span><strong>OneProvider</strong><small>Ein Schlüssel für viele Modelle (Claude, GPT, Gemini u. a.), bezahlt über Guthaben. Schlüssel: <a href="#" data-link="https://app.oneprovider.dev">app.oneprovider.dev</a></small></span></label>
       </fieldset>
       <label class="field" for="apiKey">API-Schlüssel
         <input id="apiKey" type="password" autocomplete="off" spellcheck="false">
@@ -623,12 +625,12 @@
   <dialog id="aiDlg" class="smalldlg" aria-labelledby="aiTitle">
     <div class="sd-wrap">
       <h2 id="aiTitle">Bevor du die KI nutzt</h2>
-      <p>Für Antworten schickt Tavi Text aus dem Dokument über das Internet an den KI-Dienst, den du in den Einstellungen gewählt hast (Google Gemini oder Groq). Alles andere, also Lesen, Ausfüllen, Unterschreiben, Zusammenführen und Umwandeln, bleibt immer auf deinem PC.</p>
+      <p>Für Antworten schickt Tavi Text aus dem Dokument über das Internet an den KI-Dienst, den du in den Einstellungen gewählt hast (Google Gemini, Groq oder OneProvider). Alles andere, also Lesen, Ausfüllen, Unterschreiben, Zusammenführen und Umwandeln, bleibt immer auf deinem PC.</p>
       <ul class="ai-list">
         <li>Beim Erklären einer markierten Stelle wird nur diese Seite gesendet, bei freien Fragen das Dokument.</li>
         <li>Bei Fragen zu Bildern wird ein Bild der Seite oder des gewählten Ausschnitts gesendet, bei eingescannten Seiten automatisch die Seite als Bild.</li>
         <li>Für vertrauliche Dokumente (Verträge, Arztbriefe, Personalunterlagen) schalte oben im KI-Assistenten <strong>„Vertraulich“</strong> ein. Dann geht für dieses Dokument nichts an die KI.</li>
-        <li>Google und Groq speichern Anfragen eine begrenzte Zeit, etwa zur Missbrauchskontrolle.</li>
+        <li>Google, Groq und OneProvider speichern Anfragen eine begrenzte Zeit, etwa zur Missbrauchskontrolle.</li>
       </ul>
       <div class="actions"><span class="spacer"></span><button type="button" id="aiCancel" class="btn ghost">Abbrechen</button><button type="button" id="aiOk" class="btn primary">Verstanden, weiter</button></div>
     </div>

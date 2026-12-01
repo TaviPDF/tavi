@@ -89,7 +89,7 @@ function loadSettings() {
   try { s = JSON.parse(fs.readFileSync(settingsFile(), 'utf8')); } catch { /* neu */ }
   if (s.v !== 2) {
     // Ab 1.0.2: automatische Modellwahl als Standard
-    s.models = { gemini: AUTO, groq: AUTO };
+    s.models = { gemini: AUTO, groq: AUTO, oneprovider: AUTO };
     s.resolved = {};
     s.v = 2;
     try { saveSettings(s); } catch { /* egal */ }
@@ -114,9 +114,9 @@ function publicSettings() {
     provider: s.provider || 'gemini',
     level: s.level || 'normal',
     aiNotice: !!s.aiNotice,
-    models: { gemini: s.models?.gemini || AUTO, groq: s.models?.groq || AUTO },
-    active: { gemini: s.resolved?.gemini?.model || '', groq: s.resolved?.groq?.model || '' },
-    hasKey: { gemini: !!decryptKey(s.keys?.gemini), groq: !!decryptKey(s.keys?.groq) }
+    models: { gemini: s.models?.gemini || AUTO, groq: s.models?.groq || AUTO, oneprovider: s.models?.oneprovider || AUTO },
+    active: { gemini: s.resolved?.gemini?.model || '', groq: s.resolved?.groq?.model || '', oneprovider: s.resolved?.oneprovider?.model || '' },
+    hasKey: { gemini: !!decryptKey(s.keys?.gemini), groq: !!decryptKey(s.keys?.groq), oneprovider: !!decryptKey(s.keys?.oneprovider) }
   };
 }
 
@@ -141,7 +141,14 @@ async function http(url, opts) {
   return j;
 }
 
+const OPENAI_BASE = { groq: 'https://api.groq.com/openai/v1', oneprovider: 'https://api.oneprovider.dev/v1' };
+
 async function listModels(provider, key) {
+  if (provider === 'oneprovider') {
+    const j = await http(`${OPENAI_BASE.oneprovider}/models`, { headers: { Authorization: 'Bearer ' + key } });
+    return (j.data || []).map(m => m.id).filter(id => typeof id === 'string' && id
+      && !/image|video|veo|imagen|sora|dall|flux|midjourney|stable|diffusion|whisper|tts|speech|audio|embed|moderation|rerank|transcri|music|suno|kling|runway|realtime|search-preview/i.test(id));
+  }
   if (provider === 'groq') {
     const j = await http('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + key } });
     return (j.data || []).filter(m => m.active !== false).map(m => m.id)
@@ -168,6 +175,12 @@ async function listModels(provider, key) {
    innerhalb einer Familie die höchste Versionsnummer, fertige Versionen vor Vorschau-Versionen. */
 function rankModels(provider, list) {
   const uniq = [...new Set(list)];
+  if (provider === 'oneprovider') {
+    // Erst bewährte, preiswerte Allrounder, große „Opus/Pro“-Modelle erst später (sie kosten am meisten Guthaben)
+    const order = [/claude-sonnet/, /gemini.*flash(?!.*lite)/, /gpt-.*(?:terra|mini)/, /deepseek/, /qwen/, /kimi/, /claude-haiku/, /grok/, /gpt-/, /gemini/, /claude-opus/];
+    const rank = (m) => { const i = order.findIndex(r => r.test(m)); return i === -1 ? order.length : i; };
+    return uniq.sort((a, b) => rank(a) - rank(b) || b.localeCompare(a));
+  }
   if (provider === 'groq') {
     const order = [/gpt-oss-120b/, /llama-4-maverick/, /llama-3\.3-70b/, /kimi-k2/, /qwen3?-.*32b|qwen3/, /llama-4-scout/, /gpt-oss-20b/, /llama-3\.1-8b/];
     const rank = (m) => { const i = order.findIndex(r => r.test(m)); return i === -1 ? order.length : i; };
@@ -188,8 +201,8 @@ function rankModels(provider, list) {
 }
 
 async function generate(provider, key, model, system, messages) {
-  if (provider === 'groq') {
-    const j = await http('https://api.groq.com/openai/v1/chat/completions', {
+  if (provider === 'groq' || provider === 'oneprovider') {
+    const j = await http(`${OPENAI_BASE[provider]}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify({ model, temperature: 0.3, messages: [{ role: 'system', content: system }, ...messages.map(m => (m.images?.length
@@ -224,7 +237,7 @@ const TRY_NEXT = new Set(['model', 'rate', 'server', 'empty']);
 
 /* Fragt die KI. Im Automatik-Modus wird das zuletzt funktionierende Modell zuerst
    genommen; scheitert es, werden die nächstbesten der Reihe nach probiert. */
-const VISION = { gemini: (m) => /^gemini/i.test(m) && !/gemma/i.test(m), groq: (m) => /llama-4|vision|scout|maverick/i.test(m) };
+const VISION = { gemini: (m) => /^gemini/i.test(m) && !/gemma/i.test(m), groq: (m) => /llama-4|vision|scout|maverick/i.test(m), oneprovider: (m) => /claude|gpt|gemini|grok|qwen.*vl|vision/i.test(m) };
 async function askWithBestModel(provider, key, system, messages) {
   const s = loadSettings();
   const vision = messages.some(m => m.images?.length);
@@ -301,7 +314,7 @@ ipcMain.handle('settings:set', (_e, p) => {
   s.keys = s.keys || {};
   s.models = s.models || {};
   s.resolved = s.resolved || {};
-  if (p.provider === 'gemini' || p.provider === 'groq') s.provider = p.provider;
+  if (p.provider === 'gemini' || p.provider === 'groq' || p.provider === 'oneprovider') s.provider = p.provider;
   if (p.level) s.level = p.level;
   if (p.aiNotice) s.aiNotice = true;
   const prov = p.provider || s.provider || 'gemini';
