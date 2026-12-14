@@ -1,7 +1,7 @@
 {
   "name": "tavi",
   "productName": "Tavi",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "PDF-Reader mit KI-Assistent zum Zusammenfassen und Erklären",
   "main": "main.js",
   "author": "Tavi",

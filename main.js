@@ -133,7 +133,7 @@ async function http(url, opts) {
     let code = 'api';
     if (r.status === 429 || /quota|rate limit|resource.?exhausted/i.test(msg)) code = 'rate';
     else if (r.status === 401 || /api key|api_key|unauthenticated/i.test(msg)) code = 'key';
-    else if (r.status === 404 || (/model/i.test(msg) && /not found|not supported|does not exist|decommissioned|deprecated|no longer available|access/i.test(msg))) code = 'model';
+    else if (r.status === 404 || (/model/i.test(msg) && /not found|not supported|does not exist|decommissioned|deprecated|no longer available|not available|unavailable|not allowed|not enabled|access/i.test(msg))) code = 'model';
     else if (r.status === 403) code = 'key';
     else if (r.status >= 500) code = 'server';
     throw new AIError(code, msg);
